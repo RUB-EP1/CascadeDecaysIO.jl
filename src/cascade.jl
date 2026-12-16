@@ -41,3 +41,52 @@ end
 
 _system_masses(system::CascadeSystem) = system.masses
 _system_masses(system::SystemMasses) = system
+
+"""
+    resonance_rows(loaded)
+    resonance_rows(model::CascadeDecay, context = ModelIOContext())
+
+Resonances of a cascade model with the LS couplings in which they enter, for review.
+Returns one named tuple per chain and propagator, so `DataFrame(resonance_rows(loaded))`
+is a table.
+
+- `chain`, `coupling`: name and coupling of the chain
+- `resonance`: name of the propagator in the context, empty if it has none
+- `node`: address of the propagator, as in `Site`
+- `j`, `lineshape`: its spin and lineshape
+- `production`, `decay`: `(L, S)` of the vertices where the propagator starts and ends, or
+  the recoupling object if it is not `RecouplingLS`
+- `production_ff`, `decay_ff`: form factors of these vertices
+"""
+resonance_rows(loaded::LoadedModel) = resonance_rows(loaded.model, loaded.context)
+
+function resonance_rows(model::CascadeDecay, context::ModelIOContext = ModelIOContext())
+    return [
+        _resonance_row(model, context, c, i)
+            for c in eachindex(model.chains) for i in eachindex(model.chains[c].propagators)
+    ]
+end
+
+function _resonance_row(model, context, c, i)
+    chain = model.chains[c]
+    line = propagating_line_inds(chain)[i]
+    node = _line_address(chain.topology, line)
+    production = chain.vertices[produced_by(chain.topology, line)]
+    decay = chain.vertices[consumed_by(chain.topology, line)]
+    return (;
+        chain = model.names[c],
+        resonance = get(context.names, Site(c, node, :propagator), ""),
+        node,
+        j = _half(propagator_two_js(chain)[i]),
+        production = _ls_or_recoupling(production.h),
+        decay = _ls_or_recoupling(decay.h),
+        lineshape = chain.propagators[i],
+        production_ff = production.ff,
+        decay_ff = decay.ff,
+        coupling = model.couplings[c],
+    )
+end
+
+_ls_or_recoupling(h::ThreeBodyDecays.RecouplingLS) = _half.(h.two_ls)
+_ls_or_recoupling(h) = h
+_half(two_x::Integer) = iseven(two_x) ? two_x ÷ 2 : two_x // 2

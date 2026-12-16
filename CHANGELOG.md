@@ -9,6 +9,7 @@ The CascadeDecaysIO package name and UUID are unchanged.
 - Remove function-level `x`; generic expressions declare ordered `arguments` and separate `parameters`.
 - Add checked expression evaluation, named parameter updates, explicit sharing and context remapping.
 - Add validated document reading, backend selection and canonical writing with fresh optional physics checks.
+- Add `resonance_rows`, a table of the resonances of a cascade model for review.
 - Update the schema and reference JSON models; legacy formats are intentionally unsupported.
 - Split source and tests into focused files; add reusable CI and executable documentation.
 
