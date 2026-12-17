@@ -29,6 +29,7 @@ import CascadeDecays:
     line_two_js,
     nfinal,
     nvertices,
+    produced_by,
     propagating_line_inds,
     propagator_two_js,
     root_line_ind,
@@ -40,7 +41,7 @@ export serializeToDict, dict2instance, phaseSpaceDomain, fourVectorPoint,
     kinematicTask, phaseSpaceEvent, validationEvents, validationSection, validate,
     ExpressionFunction, Site, ModelIOContext, LoadedModel, CascadeBackend,
     ThreeBodyBackend, read_document, build_model, write_document, document,
-    validate_document, remap_context, set_parameters
+    validate_document, remap_context, set_parameters, resonance_rows
 
 include("types.jl")
 include("parsing.jl")

@@ -35,6 +35,16 @@ supported built-in definition or an `expression_function` definition.
 distribution (index or name). Export of a loaded model exports that selected model,
 not the other distributions. `write_document(path, doc)` writes a validated full document.
 
+## Review a model
+
+`resonance_rows` lists the resonances of a cascade model with the LS couplings in which
+they enter, their lineshapes, form factors and couplings. Names come from the context.
+
+```julia
+using DataFrames
+DataFrame(resonance_rows(loaded))
+```
+
 ## Function contract
 
 Built-ins define their own calling convention: lineshapes receive one invariant
